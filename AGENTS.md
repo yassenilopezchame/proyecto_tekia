@@ -31,5 +31,6 @@ use the editor.
 
 ## Application structure
 - Keep each main section in its own TanStack route and share the header/footer through the root layout, so navigation and page metadata remain independent.
-- Keep initial-stage forms and content placeholders client-only without device data or recommendation engines, so the scaffold does not imply real results.
-- Define the basic presentation in global CSS using semantic neutral tokens, so future visual design can replace the scaffold consistently.
+- Unify component learning, the virtual PC builder, and quizzes under `/explora` while keeping `/componentes` and `/aprende` redirecting there, so existing links remain valid.
+- Keep catalog data, advisor recommendations, comparator logic, and browser-local favorites in dedicated `src/lib/tekia-*.ts` modules, so routes stay concise and testable.
+- Define all theme colors in `src/styles.css` as semantic OKLCH design tokens mapped via `@theme inline`, so components stay consistent and accessible without hardcoded colors.
