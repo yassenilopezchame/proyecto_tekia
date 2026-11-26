@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep each main section in its own TanStack route and share the header/footer through the root layout, so navigation and page metadata remain independent.
+- Keep initial-stage forms and content placeholders client-only without device data or recommendation engines, so the scaffold does not imply real results.
+- Define the basic presentation in global CSS using semantic neutral tokens, so future visual design can replace the scaffold consistently.

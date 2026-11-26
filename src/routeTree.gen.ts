@@ -10,33 +10,92 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AprendeRouteImport } from './routes/aprende'
+import { Route as AsesorRouteImport } from './routes/asesor'
+import { Route as ComparadorRouteImport } from './routes/comparador'
+import { Route as ComponentesRouteImport } from './routes/componentes'
+import { Route as FavoritosRouteImport } from './routes/favoritos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AprendeRoute = AprendeRouteImport.update({
+  id: '/aprende',
+  path: '/aprende',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AsesorRoute = AsesorRouteImport.update({
+  id: '/asesor',
+  path: '/asesor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparadorRoute = ComparadorRouteImport.update({
+  id: '/comparador',
+  path: '/comparador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentesRoute = ComponentesRouteImport.update({
+  id: '/componentes',
+  path: '/componentes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavoritosRoute = FavoritosRouteImport.update({
+  id: '/favoritos',
+  path: '/favoritos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aprende': typeof AprendeRoute
+  '/asesor': typeof AsesorRoute
+  '/comparador': typeof ComparadorRoute
+  '/componentes': typeof ComponentesRoute
+  '/favoritos': typeof FavoritosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aprende': typeof AprendeRoute
+  '/asesor': typeof AsesorRoute
+  '/comparador': typeof ComparadorRoute
+  '/componentes': typeof ComponentesRoute
+  '/favoritos': typeof FavoritosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aprende': typeof AprendeRoute
+  '/asesor': typeof AsesorRoute
+  '/comparador': typeof ComparadorRoute
+  '/componentes': typeof ComponentesRoute
+  '/favoritos': typeof FavoritosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/aprende' | '/asesor' | '/comparador' | '/componentes' | '/favoritos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    '/' | '/aprende' | '/asesor' | '/comparador' | '/componentes' | '/favoritos'
+  id:
+    | '__root__'
+    | '/'
+    | '/aprende'
+    | '/asesor'
+    | '/comparador'
+    | '/componentes'
+    | '/favoritos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AprendeRoute: typeof AprendeRoute
+  AsesorRoute: typeof AsesorRoute
+  ComparadorRoute: typeof ComparadorRoute
+  ComponentesRoute: typeof ComponentesRoute
+  FavoritosRoute: typeof FavoritosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +107,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aprende': {
+      id: '/aprende'
+      path: '/aprende'
+      fullPath: '/aprende'
+      preLoaderRoute: typeof AprendeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asesor': {
+      id: '/asesor'
+      path: '/asesor'
+      fullPath: '/asesor'
+      preLoaderRoute: typeof AsesorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparador': {
+      id: '/comparador'
+      path: '/comparador'
+      fullPath: '/comparador'
+      preLoaderRoute: typeof ComparadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/componentes': {
+      id: '/componentes'
+      path: '/componentes'
+      fullPath: '/componentes'
+      preLoaderRoute: typeof ComponentesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoritos': {
+      id: '/favoritos'
+      path: '/favoritos'
+      fullPath: '/favoritos'
+      preLoaderRoute: typeof FavoritosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AprendeRoute: AprendeRoute,
+  AsesorRoute: AsesorRoute,
+  ComparadorRoute: ComparadorRoute,
+  ComponentesRoute: ComponentesRoute,
+  FavoritosRoute: FavoritosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
