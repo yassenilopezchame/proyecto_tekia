@@ -30,12 +30,16 @@ export function pageHead(title: string, description: string) {
 
 export function PageIntro({ section, title, children }: { section: string; title: string; children: ReactNode }) {
   return (
-    <div className="mb-8 max-w-3xl">
-      <span className="inline-flex items-center gap-2 rounded-full bg-accent/35 px-3.5 py-1 text-xs font-semibold text-primary">
-        {section}
-      </span>
-      <h1 className="mt-3 text-primary">{title}</h1>
-      <p className="mt-3 text-base text-muted-foreground sm:text-lg">{children}</p>
+    <div className="tekia-page-intro mb-8">
+      <div className="relative z-10 max-w-3xl">
+        <span className="inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-background/80 px-3.5 py-1 text-xs font-semibold tracking-wide text-primary">
+          <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden="true" />
+          {section}
+        </span>
+        <h1 className="mt-3 text-balance text-primary">{title}</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{children}</p>
+      </div>
+      <span className="tekia-circuit-orbit" aria-hidden="true" />
     </div>
   );
 }

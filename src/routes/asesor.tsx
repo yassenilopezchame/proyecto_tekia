@@ -131,7 +131,7 @@ function Advisor() {
           onReset={handleReset}
         />
       ) : (
-        <div className="tekia-card p-6 sm:p-8">
+        <div className="tekia-card p-5 sm:p-8">
           <div className="mb-8">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="font-semibold text-primary">
@@ -149,6 +149,31 @@ function Advisor() {
             >
               <div className="tekia-progress-fill" style={{ width: `${progressPercent}%` }} />
             </div>
+            <ol className="mt-4 grid grid-cols-5 gap-1.5 sm:gap-2" aria-label="Pasos del asesor">
+              {STEP_TITLES.map((title, itemIndex) => {
+                const itemStep = itemIndex + 1;
+                const active = step === itemStep;
+                const completed = step > itemStep;
+                return (
+                  <li
+                    key={title}
+                    aria-current={active ? "step" : undefined}
+                    className={`flex min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : completed
+                          ? "border-secondary/50 bg-accent/20 text-primary"
+                          : "border-border bg-surface text-muted-foreground"
+                    }`}
+                  >
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-display ${active ? "bg-background/15" : completed ? "bg-primary text-primary-foreground" : "bg-background"}`}>
+                      {completed ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : itemStep}
+                    </span>
+                    <span className="hidden truncate lg:block">{title}</span>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
 
           {step === 1 && (
@@ -387,7 +412,7 @@ function Advisor() {
             </p>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+          <div className="mt-8 flex flex-col-reverse items-stretch justify-between gap-3 border-t border-border pt-6 sm:flex-row sm:items-center">
             <Button type="button" variant="outline" onClick={() => { setError(""); setStep((s) => Math.max(1, s - 1)); }} disabled={step === 1}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Regresar

@@ -72,7 +72,7 @@ function Comparator() {
     ];
 
     return (
-      <article className="tekia-card flex flex-col justify-between p-6">
+      <article className="tekia-card flex h-full flex-col justify-between p-5 sm:p-6">
         <div>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -118,7 +118,7 @@ function Comparator() {
                     <span>{m.label}</span>
                     <span className="text-primary">{value}/100</span>
                   </div>
-                  <div className="tekia-progress-track mt-1">
+                  <div className="tekia-progress-track mt-1" role="progressbar" aria-label={`${m.label}: ${value} de 100`} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
                     <div className="tekia-progress-fill" style={{ width: `${value}%` }} />
                   </div>
                 </div>
@@ -223,7 +223,7 @@ function Comparator() {
         </section>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-2">
         {renderCard(compA, compB, "a")}
         {renderCard(compB, compA, "b")}
       </div>

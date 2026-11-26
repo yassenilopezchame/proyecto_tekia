@@ -30,7 +30,7 @@ export function TekiaLayout({ children }: { children: ReactNode }) {
       >
         Ir al contenido principal
       </a>
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 shadow-xs backdrop-blur-md">
         <div className="tekia-shell flex min-h-20 items-center justify-between gap-4 py-3">
           <Link
             to="/"
@@ -91,7 +91,7 @@ export function TekiaLayout({ children }: { children: ReactNode }) {
           <nav
             id="menu-movil"
             aria-label="Navegación móvil"
-            className="border-t border-border bg-surface px-4 py-4 lg:hidden"
+            className="border-t border-border bg-surface px-4 py-4 shadow-lg lg:hidden"
           >
             <div className="tekia-shell flex flex-col gap-1.5 px-0">
               {navigation.map((item) => (
@@ -127,7 +127,7 @@ export function TekiaLayout({ children }: { children: ReactNode }) {
 
       <main className="flex-1" id="contenido">{children}</main>
 
-      <footer className="mt-16 border-t border-border bg-surface">
+      <footer className="border-t border-border bg-surface">
         <div className="tekia-shell flex flex-col justify-between gap-8 py-10 md:flex-row md:items-center">
           <div className="max-w-sm">
             <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-primary">

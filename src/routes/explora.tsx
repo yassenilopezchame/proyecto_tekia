@@ -57,7 +57,7 @@ function ExploreAndLearn() {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`flex items-center gap-3.5 rounded-2xl border-2 p-4 text-left transition-all ${
+              className={`flex h-full items-center gap-3.5 rounded-2xl border-2 p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 ${
                 active
                   ? "border-primary bg-primary text-primary-foreground shadow-md"
                   : "border-border bg-card text-foreground hover:border-secondary hover:bg-surface"

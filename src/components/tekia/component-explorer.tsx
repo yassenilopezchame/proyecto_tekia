@@ -43,7 +43,7 @@ export function ComponentExplorer() {
 
   return (
     <div className="space-y-10">
-      <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <div className="tekia-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold text-primary">Interior interactivo de una computadora</h2>
@@ -140,7 +140,7 @@ export function ComponentExplorer() {
           </div>
         </div>
 
-        <article className="tekia-card p-6 sm:p-7" aria-live="polite">
+        <article className="tekia-card h-full p-6 sm:p-7" aria-live="polite">
           <div className="flex items-center gap-3.5">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-complementary text-complementary-foreground shadow-sm">
               <CurrentIcon className="h-7 w-7" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function ComponentExplorer() {
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {DID_YOU_KNOW_FACTS.map((fact) => (
-            <article key={fact.title} className="rounded-2xl bg-background/12 p-4 backdrop-blur-xs">
+            <article key={fact.title} className="h-full rounded-2xl border border-primary-foreground/10 bg-background/12 p-4 backdrop-blur-xs transition-transform hover:-translate-y-1">
               <h3 className="text-base font-bold text-primary-foreground">{fact.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/90">{fact.text}</p>
             </article>

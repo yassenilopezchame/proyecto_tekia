@@ -3,8 +3,8 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-sans: "Lexend", system-ui, -apple-system, sans-serif;
-  --font-display: "Outfit", "Lexend", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -57,9 +57,11 @@
   --border: oklch(0.875 0.028 198);
   --input: oklch(0.74 0.048 198);
   --ring: oklch(0.4347 0.0703 204.38);
-  --shadow-soft: 0 10px 30px -14px color-mix(in oklab, var(--primary) 18%, transparent);
-  --shadow-card: 0 4px 18px -6px color-mix(in oklab, var(--primary) 12%, transparent);
-  --shadow-lift: 0 14px 32px -12px color-mix(in oklab, var(--primary) 24%, transparent);
+  --shadow-soft: 0 18px 44px -20px color-mix(in oklab, var(--primary) 24%, transparent);
+  --shadow-card: 0 6px 22px -10px color-mix(in oklab, var(--primary) 14%, transparent);
+  --shadow-lift: 0 18px 36px -16px color-mix(in oklab, var(--primary) 28%, transparent);
+  --gradient-teal: linear-gradient(135deg, var(--primary), var(--complementary));
+  --gradient-soft: linear-gradient(135deg, color-mix(in oklab, var(--accent) 18%, var(--background)), var(--surface));
 }
 
 @layer base {
@@ -67,6 +69,8 @@
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
+    min-width: 320px;
+    overflow-x: hidden;
     font-family: var(--font-sans);
     background: var(--background);
     color: var(--foreground);
@@ -75,63 +79,193 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, p { margin: 0; }
-  h1, h2, h3 { font-family: var(--font-display); color: var(--primary); letter-spacing: -0.02em; }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--primary); letter-spacing: -0.025em; }
   h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.12; font-weight: 700; }
   h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.22; font-weight: 700; }
   h3 { font-size: 1.15rem; line-height: 1.35; font-weight: 600; }
   a { text-decoration: none; }
   button, input, select, textarea { font: inherit; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     outline: 3px solid var(--primary);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
+  ::selection { background: color-mix(in oklab, var(--accent) 55%, var(--background)); color: var(--primary); }
 }
 
 /* Tekia shared layout & surface helpers */
-.tekia-shell { max-width: 1180px; margin-inline: auto; padding-inline: 1.5rem; }
+.tekia-shell { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
+.tekia-page-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid color-mix(in oklab, var(--secondary) 28%, var(--border));
+  border-radius: var(--radius-xl);
+  background: var(--gradient-soft);
+  box-shadow: var(--shadow-card);
+}
+.tekia-page-intro::before,
+.tekia-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--secondary) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--secondary) 10%, transparent) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(90deg, transparent 25%, black);
+}
+.tekia-circuit-orbit {
+  position: absolute;
+  right: -2.5rem;
+  top: 50%;
+  width: 12rem;
+  height: 12rem;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in oklab, var(--secondary) 32%, transparent);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1.75rem color-mix(in oklab, var(--accent) 8%, transparent), 0 0 0 3.5rem color-mix(in oklab, var(--accent) 6%, transparent);
+}
+.tekia-circuit-orbit::before,
+.tekia-circuit-orbit::after {
+  content: "";
+  position: absolute;
+  background: var(--secondary);
+  border-radius: 9999px;
+}
+.tekia-circuit-orbit::before { width: 0.55rem; height: 0.55rem; left: 1.2rem; top: 1.35rem; }
+.tekia-circuit-orbit::after { width: 3.5rem; height: 1px; left: -1.25rem; top: 50%; }
+.tekia-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 86% 16%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 30%),
+    linear-gradient(145deg, var(--background) 25%, color-mix(in oklab, var(--accent) 15%, var(--background)));
+}
+.tekia-hero::before { mask-image: linear-gradient(90deg, transparent, black 55%, transparent); }
+.tekia-hero-frame {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--secondary) 45%, var(--border));
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+.tekia-hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: -0.65rem;
+  z-index: -1;
+  border: 1px dashed color-mix(in oklab, var(--secondary) 45%, transparent);
+  border-radius: 2rem;
+}
+.tekia-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid color-mix(in oklab, var(--secondary) 35%, var(--border));
+  border-radius: 9999px;
+  background: var(--background);
+  color: var(--primary);
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
 .tekia-card {
-  background: var(--card);
+  background: linear-gradient(145deg, var(--card), color-mix(in oklab, var(--surface) 36%, var(--card)));
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 .tekia-card-interactive:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-lift);
   border-color: var(--secondary);
 }
 .tekia-band {
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in oklab, var(--secondary) 18%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
 .tekia-teal-panel {
-  background: linear-gradient(145deg, var(--primary), var(--complementary));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--gradient-teal);
   color: var(--primary-foreground);
+  border: 1px solid color-mix(in oklab, var(--accent) 24%, var(--primary));
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft);
+}
+.tekia-teal-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in oklab, var(--primary-foreground) 16%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(90deg, transparent 20%, black);
 }
 .tekia-teal-panel h2,
 .tekia-teal-panel h3 { color: var(--primary-foreground); }
 .tekia-choice {
+  position: relative;
+  height: 100%;
   background: var(--card);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: 0 3px 12px -10px color-mix(in oklab, var(--primary) 30%, transparent);
   transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
-.tekia-choice:hover {
+.tekia-choice:not(:disabled):hover {
   border-color: var(--secondary);
   background: var(--surface);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
 }
-.tekia-choice[data-selected="true"] {
+.tekia-choice[data-selected="true"],
+.tekia-choice[data-reveal="true"] {
   border-color: var(--primary);
   background: color-mix(in oklab, var(--accent) 22%, var(--background));
   box-shadow: 0 0 0 1px var(--primary), var(--shadow-card);
 }
+.tekia-choice[data-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0.4rem;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, var(--accent) 24%, transparent);
+  border-radius: calc(var(--radius-lg) - 0.3rem);
+}
+.tekia-choice:disabled { cursor: default; opacity: 1; }
+.tekia-choice:disabled:not([data-selected="true"]):not([data-reveal="true"]) { background: color-mix(in oklab, var(--muted) 45%, var(--background)); }
+.tekia-option-marker {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
 .tekia-input {
   width: 100%;
+  min-height: 2.9rem;
   border: 1.5px solid var(--input);
   border-radius: var(--radius-md);
   background: var(--background);
@@ -139,13 +273,16 @@
   padding: 0.7rem 0.9rem;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
+.tekia-input:hover { border-color: var(--secondary); }
 .tekia-input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .tekia-progress-track {
   width: 100%;
-  height: 0.625rem;
+  height: 0.7rem;
+  padding: 2px;
+  border: 1px solid color-mix(in oklab, var(--secondary) 20%, var(--border));
   border-radius: 9999px;
   background: var(--muted);
   overflow: hidden;
@@ -154,7 +291,51 @@
   height: 100%;
   border-radius: 9999px;
   background: linear-gradient(90deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 8px color-mix(in oklab, var(--secondary) 35%, transparent);
   transition: width 0.3s ease;
+}
+.tekia-device {
+  padding: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--secondary) 55%, var(--border));
+  border-radius: 1.1rem;
+  background: var(--primary);
+  box-shadow: var(--shadow-soft);
+}
+.tekia-device-screen {
+  position: relative;
+  overflow: hidden;
+  min-height: 10rem;
+  border-radius: 0.65rem;
+  background: var(--gradient-teal);
+  color: var(--primary-foreground);
+}
+.tekia-device-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary-foreground) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary-foreground) 8%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.tekia-device-base {
+  position: relative;
+  width: 112%;
+  height: 0.75rem;
+  margin-left: -6%;
+  border-radius: 0 0 1rem 1rem;
+  background: color-mix(in oklab, var(--accent) 65%, var(--background));
+  border: 1px solid var(--secondary);
+}
+.tekia-device-base::before {
+  content: "";
+  position: absolute;
+  left: 42%;
+  top: 0;
+  width: 16%;
+  height: 0.25rem;
+  border-radius: 0 0 0.4rem 0.4rem;
+  background: var(--complementary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -163,4 +344,8 @@
 
 @media (max-width: 640px) {
   .tekia-shell { padding-inline: 1rem; }
+  .tekia-page-intro { padding: 1.35rem; }
+  .tekia-page-intro::before { mask-image: linear-gradient(90deg, transparent 45%, black); }
+  .tekia-circuit-orbit { right: -5rem; opacity: 0.65; }
+  .tekia-device-screen { min-height: 8rem; }
 }

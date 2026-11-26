@@ -11,3 +11,9 @@
 - [x] Mejorar Comparador con tarjetas comparativas, diferencias e indicadores visuales.
 - [x] Implementar Favoritos persistentes y ayudas interactivas accesibles.
 - [x] Añadir pruebas de lógica y rutas y verificar visualmente en escritorio y móvil.
+
+# Tekia — refinamiento visual profesional
+- [x] Actualizar tipografía a Space Grotesk e Inter y enriquecer fondos con patrones tecnológicos sutiles.
+- [x] Unificar tarjetas, botones, estados interactivos y distribución en Inicio, Asesor y Comparador.
+- [x] Refinar cuestionario, explorador de componentes y simulador conservando su funcionamiento.
+- [x] Verificar accesibilidad, navegación y presentación en celular, tableta y escritorio.

@@ -58,7 +58,7 @@ export function AdvisorResults({
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {recommendation.specs.map((spec) => (
-            <article key={spec.label} className="tekia-card p-5">
+            <article key={spec.label} className="tekia-card h-full p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-complementary">
                   {spec.label}
