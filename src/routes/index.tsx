@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, CheckCircle2, Compass, Cpu, Sparkles } from "lucide-react";
-import heroIllustration from "@/assets/tekia-hero-illustration.png";
+import heroIllustration from "@/assets/tekia-hero-illustration-dark.png";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/components/tekia/shared";
 

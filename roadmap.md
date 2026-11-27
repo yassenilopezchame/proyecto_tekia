@@ -17,3 +17,8 @@
 - [x] Unificar tarjetas, botones, estados interactivos y distribución en Inicio, Asesor y Comparador.
 - [x] Refinar cuestionario, explorador de componentes y simulador conservando su funcionamiento.
 - [x] Verificar accesibilidad, navegación y presentación en celular, tableta y escritorio.
+
+# Tekia — modo oscuro Dark Teal
+- [x] Aplicar la paleta Dark Teal en todas las pantallas sin alterar funciones ni navegación.
+- [x] Sustituir patrones y figuras decorativas por fondos oscuros limpios.
+- [x] Adaptar la ilustración de la portada y verificar contraste, estados y presentación móvil.
