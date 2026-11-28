@@ -32,8 +32,3 @@
 - [x] Hacer excluyentes el rango predefinido y el presupuesto manual.
 - [x] Aplicar los límites reales de cada rango y mantener abierto “Más de $25,000”.
 - [x] Verificar coincidencias exactas, alternativas explicadas y ausencia de opciones dentro del presupuesto.
-
-# Tekia — profundidad visual e iluminación ambiental en fondos oscuros
-- [x] Incorporar franjas diagonales translúcidas y difuminadas en los fondos oscuros de la paleta Dark Teal.
-- [x] Añadir iluminación ambiental, resplandor turquesa detrás de la ilustración principal y profundidad en tarjetas y paneles.
-- [x] Verificar visualmente en escritorio y móvil que no se alteró contenido, interactividad ni legibilidad.
