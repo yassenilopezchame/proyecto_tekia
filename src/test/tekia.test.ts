@@ -72,7 +72,10 @@ const baseAnswers: AdvisorAnswers = {
 
 describe("Advisor budget and requirement corrections", () => {
   it("never exceeds any selected or entered maximum budget", () => {
-    for (const budgetMxn of [3000, 6000, 7490, 10989, 21489, ...BUDGET_PRESETS.map((preset) => preset.amount)]) {
+    const finitePresetLimits: number[] = BUDGET_PRESETS.flatMap((preset) =>
+      preset.maxBudgetMxn === null ? [] : [preset.maxBudgetMxn],
+    );
+    for (const budgetMxn of [3000, 6000, 7490, 10989, 21489, ...finitePresetLimits]) {
       for (const use of USE_CASES) {
         const rec = buildRecommendation({ ...baseAnswers, useCase: use.id, budgetMxn });
         for (const computer of [...rec.computers, ...rec.alternatives.map((item) => item.computer)]) {
@@ -81,6 +84,16 @@ describe("Advisor budget and requirement corrections", () => {
         }
       }
     }
+  });
+
+  it("uses the real upper limit for each bounded preset and no maximum for the open range", () => {
+    expect(BUDGET_PRESETS.map((preset) => preset.maxBudgetMxn)).toEqual([8000, 12000, 18000, 25000, null]);
+  });
+
+  it("does not impose an invented maximum for the more-than-$25,000 range", () => {
+    const rec = buildRecommendation({ ...baseAnswers, budgetMxn: null, budgetPresetLabel: "Más de $25,000" });
+    expect(rec.computers).toHaveLength(3);
+    expect(rec.budgetNote).toBeUndefined();
   });
 
   it("uses the cheapest suitable computer even with a large budget", () => {
@@ -139,6 +152,7 @@ describe("Advisor budget and requirement corrections", () => {
     const high = buildRecommendation({ ...baseAnswers, useCase: "video", budgetMxn: 21490 });
     const study = buildRecommendation({ ...baseAnswers, budgetMxn: 12000 });
     expect(low.computers).toHaveLength(0);
+    expect(low.alternatives.every((item) => item.computer.priceMxn <= 12000 && item.explanation.length > 0)).toBe(true);
     expect(high.computers.map((computer) => computer.id)).toEqual(["lenovo-loq-15-rtx"]);
     expect(study.computers[0]?.id).toBe("acer-aspire-3-go");
   });

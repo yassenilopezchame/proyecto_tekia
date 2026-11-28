@@ -69,7 +69,18 @@ function Advisor() {
   const [recommendation, setRecommendation] = useState<AdvisorRecommendation | null>(null);
 
   const progressPercent = Math.round((step / 5) * 100);
-  const parsedBudget = Number(budgetInput.replaceAll(",", "").trim());
+  const selectedBudgetPreset = BUDGET_PRESETS.find((preset) => preset.label === budgetPresetLabel);
+  const parsedBudget = selectedBudgetPreset
+    ? selectedBudgetPreset.maxBudgetMxn
+    : Number(budgetInput.replaceAll(",", "").trim());
+  const hasValidBudget = Boolean(selectedBudgetPreset) || (
+    !budgetPresetLabel &&
+    budgetInput.trim() !== "" &&
+    parsedBudget !== null &&
+    Number.isFinite(parsedBudget) &&
+    parsedBudget >= 3000 &&
+    parsedBudget <= 250000
+  );
 
   const toggleItem = (list: string[], setter: (v: string[]) => void, value: string) => {
     setError("");
@@ -83,7 +94,7 @@ function Advisor() {
     if (step === 2 && activities.includes("Otros") && !otherActivities.trim()) {
       return setError("Escribe qué otros programas necesitas o desmarca la opción Otros.");
     }
-    if (step === 3 && (!Number.isFinite(parsedBudget) || parsedBudget < 3000 || parsedBudget > 250000)) {
+    if (step === 3 && !hasValidBudget) {
       return setError("Elige una opción de presupuesto o escribe un monto válido entre $3,000 y $250,000 MXN.");
     }
     if (step === 4 && priorities.length === 0) return setError("Selecciona al menos una característica importante para ti.");
@@ -91,7 +102,7 @@ function Advisor() {
   };
 
   const handleGenerate = () => {
-    if (!useCase || !Number.isFinite(parsedBudget)) return;
+    if (!useCase || !hasValidBudget) return;
     const result = buildRecommendation({
       useCase,
       activities,
@@ -289,7 +300,7 @@ function Advisor() {
                       aria-pressed={selected}
                       onClick={() => {
                         setBudgetPresetLabel(preset.label);
-                        setBudgetInput(String(preset.amount));
+                        setBudgetInput("");
                         setError("");
                       }}
                       className="tekia-choice flex items-center justify-between gap-2 p-4 text-left"
@@ -379,7 +390,7 @@ function Advisor() {
                 <div className="rounded-2xl border border-border bg-surface p-4">
                   <dt className="text-xs font-semibold uppercase tracking-wide text-complementary">Presupuesto aproximado</dt>
                   <dd className="mt-1 font-semibold text-primary">
-                    {budgetPresetLabel ? `${budgetPresetLabel} (${formatMxn(parsedBudget)} MXN)` : `${formatMxn(parsedBudget)} MXN`}
+                    {budgetPresetLabel || (parsedBudget !== null ? `${formatMxn(parsedBudget)} MXN` : "")}
                   </dd>
                 </div>
                 <div className="rounded-2xl border border-border bg-surface p-4">

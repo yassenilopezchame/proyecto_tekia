@@ -14,7 +14,8 @@ export interface AdvisorAnswers {
   useCase: UseCaseId;
   activities: string[];
   otherActivities: string;
-  budgetMxn: number;
+  /** null represents the open-ended "Más de $25,000" range. */
+  budgetMxn: number | null;
   budgetPresetLabel: string;
   priorities: string[];
 }
@@ -31,7 +32,7 @@ export interface AdvisorRecommendation {
   profileSummary: string;
   specs: RecommendedSpec[];
   computers: TekiaComputer[];
-  alternatives: Array<{ computer: TekiaComputer; limitations: string[] }>;
+  alternatives: Array<{ computer: TekiaComputer; limitations: string[]; explanation: string }>;
   budgetNote?: string;
   prioritize: string[];
   notEssential: string[];
@@ -61,11 +62,11 @@ export const ACTIVITY_OPTIONS = [
 ] as const;
 
 export const BUDGET_PRESETS = [
-  { label: "Menos de $8,000", amount: 7800 },
-  { label: "$8,000 a $12,000", amount: 11500 },
-  { label: "$12,000 a $18,000", amount: 17500 },
-  { label: "$18,000 a $25,000", amount: 23500 },
-  { label: "Más de $25,000", amount: 35000 },
+  { label: "Menos de $8,000", maxBudgetMxn: 8000 },
+  { label: "$8,000 a $12,000", maxBudgetMxn: 12000 },
+  { label: "$12,000 a $18,000", maxBudgetMxn: 18000 },
+  { label: "$18,000 a $25,000", maxBudgetMxn: 25000 },
+  { label: "Más de $25,000", maxBudgetMxn: null },
 ] as const;
 
 export const PRIORITY_OPTIONS = [
@@ -153,12 +154,34 @@ export function buildRecommendation(answers: AdvisorAnswers): AdvisorRecommendat
         ];
 
   const affordable = TEKIA_CATALOG
-    .filter((computer) => Number.isFinite(answers.budgetMxn) && computer.priceMxn <= answers.budgetMxn)
+    .filter((computer) => answers.budgetMxn === null
+      || (Number.isFinite(answers.budgetMxn) && computer.priceMxn <= answers.budgetMxn))
     .sort((a, b) => a.priceMxn - b.priceMxn);
   const suitable = TEKIA_CATALOG.filter((computer) => limitationsFor(computer).length === 0);
   const computers = affordable.filter((computer) => limitationsFor(computer).length === 0).slice(0, 3);
+  const matchingFeaturesFor = (computer: TekiaComputer): string[] => {
+    const matches: string[] = [];
+    if (computer.ramGb >= minimumRam) matches.push(`${computer.ramGb} GB de RAM`);
+    if ((needsDedicatedGpu || needsMediumPower) && computer.storageGb >= 512) matches.push(computer.storage);
+    if (computer.processorTier >= minimumTier) matches.push(computer.processor);
+    if (needsDedicatedGpu && computer.dedicatedGpu) matches.push(computer.gpu);
+    if (answers.priorities.includes("Que sea ligera y fácil de transportar") && computer.weightKg <= 1.5) matches.push(`peso de ${computer.weightKg} kg`);
+    if (answers.priorities.includes("Que tenga buena duración de batería") && computer.batteryHours >= 10) matches.push(`batería de referencia de ${computer.batteryHours} horas`);
+    if (answers.priorities.includes("Que sea rápida y tenga buen rendimiento") && computer.scores.performance >= 80) matches.push("el rendimiento solicitado");
+    if (answers.priorities.includes("Que tenga una pantalla grande") && computer.screenInches >= 15.6) matches.push(`pantalla de ${computer.screenInches} pulgadas`);
+    if (answers.priorities.includes("Que pueda actualizarse en el futuro") && computer.upgradeable) matches.push("posibilidad de ampliación futura");
+    return matches;
+  };
   const alternatives = computers.length === 0
-    ? affordable.map((computer) => ({ computer, limitations: limitationsFor(computer) }))
+    ? affordable.map((computer) => {
+        const limitations = limitationsFor(computer);
+        const matches = matchingFeaturesFor(computer);
+        const fulfilled = matches.length ? `Sí cumple: ${matches.join("; ")}.` : "Su precio respeta tu presupuesto.";
+        const viability = limitations.length === 1 && unverifiedActivities
+          ? "Podría ser viable después de confirmar los requisitos oficiales del programa indicado."
+          : "Podría seguir siendo una opción viable si aceptas las limitaciones indicadas o reconsideras esa preferencia.";
+        return { computer, limitations, explanation: `${fulfilled} ${viability}` };
+      })
       .sort((a, b) => a.limitations.length - b.limitations.length || a.computer.priceMxn - b.computer.priceMxn)
       .slice(0, 3)
     : [];
@@ -168,10 +191,11 @@ export function buildRecommendation(answers: AdvisorAnswers): AdvisorRecommendat
     ...answers.priorities.filter((priority) => priority !== "Que permita ejecutar programas exigentes"),
   ];
   const cheapestSuitable = [...suitable].sort((a, b) => a.priceMxn - b.priceMxn)[0];
+  const mainCostDriver = costDrivers.at(0);
   const budgetNote = computers.length === 0
-    ? unverifiedActivities
-      ? `No podemos confirmar una opción adecuada para todos los programas indicados. ${alternatives.length ? "Las alternativas están dentro de tu presupuesto, pero su compatibilidad no está verificada." : "Además, no hay equipos en el catálogo dentro de tu presupuesto."}`
-      : `No hay una computadora adecuada en el catálogo dentro de tu presupuesto de ${formatMxn(answers.budgetMxn)} MXN.${cheapestSuitable ? ` La opción que cumple tus requisitos parte de ${formatMxn(cheapestSuitable.priceMxn)} MXN, por lo que tu presupuesto es ajustado.` : " Ningún equipo del catálogo reúne todos los requisitos seleccionados."}${costDrivers.length ? ` Las características que restringen las opciones y pueden elevar el costo son: ${costDrivers.join("; ")}.` : " El precio del equipo más económico del catálogo supera tu límite."} ${alternatives.length ? "Las alternativas siguientes respetan tu límite, pero requieren aceptar las limitaciones indicadas; no cumplen todos tus requisitos." : "No mostramos equipos que excedan tu límite. Puedes ajustar tus requisitos o tu presupuesto."}`
+    ? alternatives.length
+      ? `No encontramos coincidencias exactas con todas tus preferencias, pero encontramos algunas alternativas que podrían adaptarse a tus necesidades.${unverifiedActivities ? " La compatibilidad con el programa escrito manualmente no está verificada." : ""} Cada alternativa respeta tu presupuesto y muestra de forma explícita lo que cumple y sus limitaciones.`
+      : `Por el momento no encontramos computadoras dentro de tu presupuesto que puedan cubrir las necesidades que seleccionaste.${cheapestSuitable ? ` La opción que cumple todos tus requisitos parte de ${formatMxn(cheapestSuitable.priceMxn)} MXN.` : " Ningún equipo del catálogo reúne todos los requisitos seleccionados."}${mainCostDriver ? ` El requisito que más dificulta encontrar una opción económica es ${mainCostDriver}.` : " El precio del equipo más económico del catálogo supera tu límite."} Puedes reconsiderar una preferencia no esencial o ajustar tu presupuesto; no mostramos equipos más caros como si estuvieran dentro de él.`
     : undefined;
 
   const prioritize = [

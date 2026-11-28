@@ -27,3 +27,8 @@
 - [x] Respetar el presupuesto máximo y los requisitos; explicar alternativas y limitaciones con pruebas.
 - [x] Alinear símbolo, cantidad y MXN sin cambiar el estilo del campo.
 - [x] Quitar exclusivamente el marco de la misma ilustración y verificar el recorrido y la presentación.
+
+# Tekia — presupuesto excluyente y tres casos de recomendación
+- [x] Hacer excluyentes el rango predefinido y el presupuesto manual.
+- [x] Aplicar los límites reales de cada rango y mantener abierto “Más de $25,000”.
+- [x] Verificar coincidencias exactas, alternativas explicadas y ausencia de opciones dentro del presupuesto.
