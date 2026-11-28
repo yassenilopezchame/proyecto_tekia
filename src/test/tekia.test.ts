@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRecommendation } from "@/lib/tekia-advisor";
+import { BUDGET_PRESETS, PRIORITY_OPTIONS, USE_CASES, buildRecommendation, type AdvisorAnswers } from "@/lib/tekia-advisor";
 import { TEKIA_CATALOG, hasAdvantage } from "@/lib/tekia-catalog";
 
 describe("Tekia advisor recommendations", () => {
@@ -26,7 +26,7 @@ describe("Tekia advisor recommendations", () => {
       otherActivities: "",
       budgetMxn: 7800,
       budgetPresetLabel: "Menos de $8,000",
-      priorities: ["Que tenga buena duración de batería"],
+      priorities: ["Que tenga una pantalla grande"],
     });
 
     expect(rec.specs.find((s) => s.termKey === "gpu")?.value).toContain("integrados");
@@ -43,8 +43,9 @@ describe("Tekia advisor recommendations", () => {
       priorities: ["Que permita ejecutar programas exigentes"],
     });
 
-    expect(rec.budgetNote).toContain("ajustado");
-    expect(rec.computers.length).toBe(3);
+    expect(rec.budgetNote).toBeDefined();
+    expect(rec.computers).toHaveLength(0);
+    expect(rec.alternatives).toHaveLength(0);
   });
 
   it("has valid unique IDs and MXN prices across catalog items", () => {
@@ -61,5 +62,96 @@ describe("Tekia advisor recommendations", () => {
     expect(hasAdvantage(7490, 10990, false)).toBe(true);
     expect(hasAdvantage(10990, 7490, false)).toBe(false);
     expect(hasAdvantage(16, 16, true)).toBe(false);
+  });
+});
+
+const baseAnswers: AdvisorAnswers = {
+  useCase: "estudio", activities: ["Microsoft Office"], otherActivities: "",
+  budgetMxn: 35000, budgetPresetLabel: "", priorities: [],
+};
+
+describe("Advisor budget and requirement corrections", () => {
+  it("never exceeds any selected or entered maximum budget", () => {
+    for (const budgetMxn of [3000, 6000, 7490, 10989, 21489, ...BUDGET_PRESETS.map((preset) => preset.amount)]) {
+      for (const use of USE_CASES) {
+        const rec = buildRecommendation({ ...baseAnswers, useCase: use.id, budgetMxn });
+        for (const computer of [...rec.computers, ...rec.alternatives.map((item) => item.computer)]) {
+          expect(computer.priceMxn).toBeLessThanOrEqual(budgetMxn);
+          expect(TEKIA_CATALOG).toContain(computer);
+        }
+      }
+    }
+  });
+
+  it("uses the cheapest suitable computer even with a large budget", () => {
+    const rec = buildRecommendation(baseAnswers);
+    expect(rec.computers[0]?.id).toBe("acer-aspire-3-go");
+    expect(rec.computers[0]?.priceMxn).toBe(7490);
+  });
+
+  it("does not recommend cheap integrated graphics for selected 3D programs", () => {
+    const rec = buildRecommendation({ ...baseAnswers, activities: ["Blender y programas 3D"], budgetMxn: 12000 });
+    expect(rec.computers).toHaveLength(0);
+    expect(rec.alternatives.length).toBeGreaterThan(0);
+    for (const item of rec.alternatives) {
+      expect(item.computer.priceMxn).toBeLessThanOrEqual(12000);
+      expect(item.limitations.length).toBeGreaterThan(0);
+    }
+    expect(rec.budgetNote).toBeDefined();
+  });
+
+  it("requires 16 GB RAM and sufficient CPU and storage for programming", () => {
+    const rec = buildRecommendation({ ...baseAnswers, activities: ["Visual Studio Code y herramientas de programación"] });
+    expect(rec.computers.length).toBeGreaterThan(0);
+    for (const computer of rec.computers) {
+      expect(computer.ramGb).toBeGreaterThanOrEqual(16);
+      expect(computer.processorTier).toBeGreaterThanOrEqual(2);
+      expect(computer.storageGb).toBeGreaterThanOrEqual(512);
+    }
+  });
+
+  const priorityChecks: Record<string, (computer: (typeof TEKIA_CATALOG)[number]) => boolean> = {
+    "Que sea ligera y fácil de transportar": (computer) => computer.weightKg <= 1.5,
+    "Que tenga buena duración de batería": (computer) => computer.batteryHours >= 10,
+    "Que sea rápida y tenga buen rendimiento": (computer) => computer.scores.performance >= 80,
+    "Que tenga una pantalla grande": (computer) => computer.screenInches >= 15.6,
+    "Que permita ejecutar programas exigentes": (computer) => computer.processorTier >= 3 && computer.ramGb >= 16,
+    "Que pueda actualizarse en el futuro": (computer) => computer.upgradeable,
+  };
+  for (const priority of PRIORITY_OPTIONS) {
+    it(`respects selected priority: ${priority}`, () => {
+      const rec = buildRecommendation({ ...baseAnswers, priorities: [priority] });
+      const check = priorityChecks[priority];
+      expect(rec.computers.length).toBeGreaterThan(0);
+      if (!check) throw new Error("Missing priority check");
+      for (const computer of rec.computers) expect(check(computer)).toBe(true);
+    });
+  }
+
+  it("does not claim a match when selected characteristics cannot be combined", () => {
+    const rec = buildRecommendation({ ...baseAnswers, useCase: "arquitectura", priorities: ["Que sea ligera y fácil de transportar"] });
+    expect(rec.computers).toHaveLength(0);
+    expect(rec.budgetNote).toBeDefined();
+  });
+
+  it("recalculates results when budget or activities change", () => {
+    const low = buildRecommendation({ ...baseAnswers, useCase: "video", budgetMxn: 12000 });
+    const high = buildRecommendation({ ...baseAnswers, useCase: "video", budgetMxn: 21490 });
+    const study = buildRecommendation({ ...baseAnswers, budgetMxn: 12000 });
+    expect(low.computers).toHaveLength(0);
+    expect(high.computers.map((computer) => computer.id)).toEqual(["lenovo-loq-15-rtx"]);
+    expect(study.computers[0]?.id).toBe("acer-aspire-3-go");
+  });
+
+  it("recognizes demanding programs entered in other activities", () => {
+    const rec = buildRecommendation({ ...baseAnswers, activities: ["Otros"], otherActivities: "Blender", budgetMxn: 21490 });
+    expect(rec.computers.map((computer) => computer.id)).toEqual(["lenovo-loq-15-rtx"]);
+  });
+
+  it("does not invent compatibility for unknown programs", () => {
+    const rec = buildRecommendation({ ...baseAnswers, activities: ["Otros"], otherActivities: "Programa especializado sin requisitos disponibles" });
+    expect(rec.computers).toHaveLength(0);
+    expect(rec.alternatives.length).toBeGreaterThan(0);
+    expect(rec.alternatives.every((item) => item.limitations.length > 0)).toBe(true);
   });
 });

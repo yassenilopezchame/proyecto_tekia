@@ -76,17 +76,11 @@ function Index() {
               <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
               Aprende haciendo
             </span>
-            <div className="tekia-hero-frame overflow-hidden rounded-[2rem] p-3">
-              <div className="flex items-center gap-1.5 px-2 pb-2.5 pt-1" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-accent" />
-                <span className="h-2 w-2 rounded-full bg-secondary" />
-                <span className="h-2 w-2 rounded-full bg-complementary" />
-                <span className="ml-auto h-1.5 w-16 rounded-full bg-muted" />
-              </div>
+            <div className="tekia-hero-frame">
               <img
                 src={heroIllustration}
                 alt="Ilustración educativa de una computadora portátil rodeada por sus componentes principales: procesador, memoria RAM, almacenamiento SSD, tarjeta gráfica y batería"
-                className="h-auto w-full rounded-2xl object-contain"
+                className="tekia-hero-illustration h-auto w-full object-contain"
               />
             </div>
             <span className="tekia-hero-chip absolute bottom-0 left-0 sm:-left-4">

@@ -62,6 +62,8 @@
   --shadow-soft: 0 18px 44px -20px color-mix(in oklab, var(--accent) 18%, transparent);
   --shadow-card: 0 8px 24px -14px color-mix(in oklab, var(--background) 82%, transparent);
   --shadow-lift: 0 18px 36px -16px color-mix(in oklab, var(--accent) 20%, transparent);
+  --hero-glow: color-mix(in oklab, var(--accent) 16%, transparent);
+  --hero-depth: color-mix(in oklab, var(--background) 50%, transparent);
 }
 
 @layer base {
@@ -125,9 +127,12 @@
 }
 .tekia-hero-frame {
   position: relative;
-  border: 1px solid color-mix(in oklab, var(--accent) 38%, var(--card));
-  background: var(--card);
-  box-shadow: var(--shadow-soft);
+  padding: 2.25rem 0.8125rem 0.8125rem;
+}
+.tekia-hero-illustration {
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent), linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  mask-composite: intersect;
+  filter: drop-shadow(0 4px 14px var(--hero-glow)) drop-shadow(0 10px 12px var(--hero-depth));
 }
 .tekia-hero-chip {
   display: inline-flex;
@@ -240,6 +245,23 @@
   border-color: var(--primary);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 28%, transparent);
 }
+.tekia-budget-field { display: flex; align-items: center; gap: 0.65rem; }
+.tekia-budget-field:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 28%, transparent);
+}
+.tekia-budget-amount {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.tekia-budget-amount:focus-visible { outline: none; }
 .tekia-progress-track {
   width: 100%;
   height: 0.7rem;

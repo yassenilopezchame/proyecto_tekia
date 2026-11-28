@@ -74,7 +74,7 @@ export function AdvisorResults({
 
       <section aria-labelledby="recommended-computers-heading">
         <h2 id="recommended-computers-heading" className="text-xl sm:text-2xl">
-          Computadoras sugeridas según tus necesidades
+          {recommendation.computers.length ? "Computadoras sugeridas según tus necesidades" : "Sin coincidencias dentro de tu presupuesto"}
         </h2>
         {recommendation.budgetNote && (
           <div
@@ -99,6 +99,21 @@ export function AdvisorResults({
             />
           ))}
         </div>
+        {recommendation.alternatives.length > 0 && (
+          <>
+            <h3 className="mt-5">Alternativas dentro de tu presupuesto, con limitaciones</h3>
+            <div className="mt-5 grid gap-6 lg:grid-cols-3">
+              {recommendation.alternatives.map(({ computer, limitations }) => (
+                <div key={computer.id} className="flex flex-col">
+                  <div><ComputerCard computer={computer} highlightLabel="Alternativa con limitaciones" /></div>
+                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground" aria-label={`Limitaciones de ${computer.name}`}>
+                    {limitations.map((limitation) => <li key={limitation} className="flex items-start gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{limitation}</span></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       <section className="grid gap-6 md:grid-cols-2" aria-label="Prioridades de compra">

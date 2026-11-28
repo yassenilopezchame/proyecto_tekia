@@ -22,3 +22,8 @@
 - [x] Aplicar la paleta Dark Teal en todas las pantallas sin alterar funciones ni navegación.
 - [x] Sustituir patrones y figuras decorativas por fondos oscuros limpios.
 - [x] Adaptar la ilustración de la portada y verificar contraste, estados y presentación móvil.
+
+# Tekia — tres correcciones específicas
+- [x] Respetar el presupuesto máximo y los requisitos; explicar alternativas y limitaciones con pruebas.
+- [x] Alinear símbolo, cantidad y MXN sin cambiar el estilo del campo.
+- [x] Quitar exclusivamente el marco de la misma ilustración y verificar el recorrido y la presentación.

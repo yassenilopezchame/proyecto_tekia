@@ -31,6 +31,7 @@ export interface AdvisorRecommendation {
   profileSummary: string;
   specs: RecommendedSpec[];
   computers: TekiaComputer[];
+  alternatives: Array<{ computer: TekiaComputer; limitations: string[] }>;
   budgetNote?: string;
   prioritize: string[];
   notEssential: string[];
@@ -85,15 +86,39 @@ const HEAVY_ACTIVITIES = new Set([
 ]);
 
 export function buildRecommendation(answers: AdvisorAnswers): AdvisorRecommendation {
+  const other = answers.activities.includes("Otros") ? answers.otherActivities.toLowerCase() : "";
+  const knownHeavy = /autocad|revit|blender|premiere|after effects|3d|videojuegos|edici[oó]n de video/.test(other);
+  const knownMedium = /photoshop|illustrator|programaci[oó]n|visual studio|matlab|edici[oó]n de audio/.test(other);
+  const knownBasic = /canva|office|word|excel|powerpoint|navega|videollamada|contabilidad/.test(other);
+  const unverifiedActivities = Boolean(other.trim()) && !knownHeavy && !knownMedium && !knownBasic;
   const needsDedicatedGpu =
     HEAVY_USES.has(answers.useCase) ||
     answers.activities.some((a) => HEAVY_ACTIVITIES.has(a)) ||
-    answers.priorities.includes("Que permita ejecutar programas exigentes");
+    knownHeavy;
   const needsMediumPower =
     answers.useCase === "programacion" ||
     answers.useCase === "diseno" ||
     answers.activities.includes("Photoshop e Illustrator") ||
-    answers.activities.includes("Visual Studio Code y herramientas de programación");
+    answers.activities.includes("Visual Studio Code y herramientas de programación") ||
+    knownMedium ||
+    answers.priorities.includes("Que permita ejecutar programas exigentes");
+
+  const minimumRam = needsDedicatedGpu || needsMediumPower ? 16 : 8;
+  const minimumTier = needsDedicatedGpu || answers.priorities.includes("Que permita ejecutar programas exigentes") ? 3 : needsMediumPower ? 2 : 1;
+  const limitationsFor = (computer: TekiaComputer): string[] => {
+    const limitations: string[] = [];
+    if (computer.ramGb < minimumRam) limitations.push(`Tiene ${computer.ramGb} GB de RAM; tus actividades requieren al menos ${minimumRam} GB.`);
+    if ((needsDedicatedGpu || needsMediumPower) && computer.storageGb < 512) limitations.push(`Tiene ${computer.storageGb} GB de almacenamiento; se recomiendan al menos 512 GB para tus proyectos.`);
+    if (computer.processorTier < minimumTier) limitations.push("El procesador no alcanza la potencia necesaria para las actividades seleccionadas.");
+    if (needsDedicatedGpu && !computer.dedicatedGpu) limitations.push("No tiene tarjeta gráfica dedicada: no es adecuada para los programas 3D, edición de video o videojuegos seleccionados.");
+    if (answers.priorities.includes("Que sea ligera y fácil de transportar") && computer.weightKg > 1.5) limitations.push(`Pesa ${computer.weightKg} kg; supera el objetivo de 1.5 kg para transportarla fácilmente.`);
+    if (answers.priorities.includes("Que tenga buena duración de batería") && computer.batteryHours < 10) limitations.push(`Su batería de referencia es de ${computer.batteryHours} horas, inferior al objetivo de 10 horas.`);
+    if (answers.priorities.includes("Que sea rápida y tenga buen rendimiento") && computer.scores.performance < 80) limitations.push("Su rendimiento de referencia es inferior al nivel recomendado para tu prioridad de rapidez.");
+    if (answers.priorities.includes("Que tenga una pantalla grande") && computer.screenInches < 15.6) limitations.push(`Su pantalla de ${computer.screenInches} pulgadas es menor que el objetivo de 15.6 pulgadas.`);
+    if (answers.priorities.includes("Que pueda actualizarse en el futuro") && !computer.upgradeable) limitations.push("El catálogo no indica posibilidad de ampliación futura.");
+    if (unverifiedActivities) limitations.push(`No podemos confirmar en este catálogo la compatibilidad con «${answers.otherActivities.trim()}»; verifica sus requisitos oficiales antes de comprar.`);
+    return limitations;
+  };
 
   const profileMap: Record<UseCaseId, { title: string; summary: string }> = {
     estudio: { title: "Perfil Estudiante Ágil", summary: "Necesitas una computadora confiable, rápida al encender y cómoda para llevar a clases o trabajar desde casa." },
@@ -127,36 +152,32 @@ export function buildRecommendation(answers: AdvisorAnswers): AdvisorRecommendat
           { label: "Tarjeta gráfica (GPU)", termKey: "gpu", value: "Gráficos integrados", why: "Incluidos en el procesador; ahorran dinero y batería porque no necesitas gráficos 3D pesados." },
         ];
 
-  const scored = TEKIA_CATALOG.map((comp) => {
-    let score = 0;
-    if (comp.bestFor.includes(answers.useCase)) score += 35;
-    if (needsDedicatedGpu && comp.dedicatedGpu) score += 28;
-    if (!needsDedicatedGpu && !comp.dedicatedGpu) score += 12;
-    if (answers.priorities.includes("Que sea ligera y fácil de transportar") && comp.weightKg <= 1.5) score += 14;
-    if (answers.priorities.includes("Que tenga buena duración de batería") && comp.batteryHours >= 11) score += 14;
-    if (answers.priorities.includes("Que sea rápida y tenga buen rendimiento") && comp.scores.performance >= 80) score += 12;
-    if (answers.priorities.includes("Que tenga una pantalla grande") && comp.screenInches >= 15.6) score += 12;
-    if (answers.priorities.includes("Que permita ejecutar programas exigentes") && comp.processorTier >= 3) score += 14;
-    if (answers.priorities.includes("Que pueda actualizarse en el futuro") && comp.upgradeable) score += 12;
-
-    const budgetLimit = answers.budgetMxn * 1.12;
-    if (comp.priceMxn <= answers.budgetMxn) score += 25;
-    else if (comp.priceMxn <= budgetLimit) score += 10;
-    else score -= Math.min(40, Math.round((comp.priceMxn - answers.budgetMxn) / 500));
-
-    return { comp, score };
-  }).sort((a, b) => b.score - a.score);
-
-  const computers = scored.slice(0, 3).map((item) => item.comp);
-  const withinBudget = computers.some((c) => c.priceMxn <= answers.budgetMxn);
-  const budgetNote = !withinBudget
-    ? `Tu presupuesto de ${formatMxn(answers.budgetMxn)} es ajustado para las tareas elegidas; te mostramos las opciones más cercanas para que compares qué conviene ajustar.`
+  const affordable = TEKIA_CATALOG
+    .filter((computer) => Number.isFinite(answers.budgetMxn) && computer.priceMxn <= answers.budgetMxn)
+    .sort((a, b) => a.priceMxn - b.priceMxn);
+  const suitable = TEKIA_CATALOG.filter((computer) => limitationsFor(computer).length === 0);
+  const computers = affordable.filter((computer) => limitationsFor(computer).length === 0).slice(0, 3);
+  const alternatives = computers.length === 0
+    ? affordable.map((computer) => ({ computer, limitations: limitationsFor(computer) }))
+      .sort((a, b) => a.limitations.length - b.limitations.length || a.computer.priceMxn - b.computer.priceMxn)
+      .slice(0, 3)
+    : [];
+  const costDrivers = [
+    ...(needsDedicatedGpu ? ["la tarjeta gráfica dedicada para 3D, video o videojuegos"] : []),
+    ...(minimumRam === 16 ? ["los 16 GB de RAM y el procesador para programas exigentes"] : []),
+    ...answers.priorities.filter((priority) => priority !== "Que permita ejecutar programas exigentes"),
+  ];
+  const cheapestSuitable = [...suitable].sort((a, b) => a.priceMxn - b.priceMxn)[0];
+  const budgetNote = computers.length === 0
+    ? unverifiedActivities
+      ? `No podemos confirmar una opción adecuada para todos los programas indicados. ${alternatives.length ? "Las alternativas están dentro de tu presupuesto, pero su compatibilidad no está verificada." : "Además, no hay equipos en el catálogo dentro de tu presupuesto."}`
+      : `No hay una computadora adecuada en el catálogo dentro de tu presupuesto de ${formatMxn(answers.budgetMxn)} MXN.${cheapestSuitable ? ` La opción que cumple tus requisitos parte de ${formatMxn(cheapestSuitable.priceMxn)} MXN, por lo que tu presupuesto es ajustado.` : " Ningún equipo del catálogo reúne todos los requisitos seleccionados."}${costDrivers.length ? ` Las características que restringen las opciones y pueden elevar el costo son: ${costDrivers.join("; ")}.` : " El precio del equipo más económico del catálogo supera tu límite."} ${alternatives.length ? "Las alternativas siguientes respetan tu límite, pero requieren aceptar las limitaciones indicadas; no cumplen todos tus requisitos." : "No mostramos equipos que excedan tu límite. Puedes ajustar tus requisitos o tu presupuesto."}`
     : undefined;
 
   const prioritize = [
     "Unidad SSD para que el equipo encienda y abra programas rápido.",
     needsDedicatedGpu ? "Tarjeta gráfica dedicada y buen sistema de ventilación." : "Memoria RAM suficiente (16 GB si tu presupuesto lo permite) para trabajar sin pausas.",
-    ...(answers.priorities.includes("Que sea ligera y fácil de transportar") ? ["Peso menor a 1.5 kg para cargarla con comodidad."] : []),
+    ...(answers.priorities.includes("Que sea ligera y fácil de transportar") ? ["Peso de 1.5 kg o menos para cargarla con comodidad."] : []),
     ...(answers.priorities.includes("Que tenga buena duración de batería") ? ["Batería de 10 horas o más para no depender del cargador."] : []),
     ...(answers.priorities.includes("Que tenga una pantalla grande") ? ['Pantalla de 15.6" o 16" para leer y trabajar con más espacio visual.'] : []),
   ];
@@ -171,6 +192,7 @@ export function buildRecommendation(answers: AdvisorAnswers): AdvisorRecommendat
     profileSummary: profile.summary,
     specs,
     computers,
+    alternatives,
     ...(budgetNote ? { budgetNote } : {}),
     prioritize,
     notEssential,

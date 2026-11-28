@@ -308,8 +308,8 @@ function Advisor() {
                 <label htmlFor="budget-mxn" className="block text-sm font-semibold text-primary">
                   O escribe tu monto en pesos mexicanos (MXN)
                 </label>
-                <div className="relative mt-2">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-muted-foreground">$</span>
+                <div className="tekia-input tekia-budget-field mt-2">
+                  <span className="pointer-events-none shrink-0 font-semibold text-muted-foreground" aria-hidden="true">$</span>
                   <input
                     id="budget-mxn"
                     type="number"
@@ -323,9 +323,9 @@ function Advisor() {
                       setError("");
                     }}
                     placeholder="14000"
-                    className="tekia-input pl-8 pr-16"
+                    className="tekia-budget-amount"
                   />
-                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">MXN</span>
+                  <span className="pointer-events-none shrink-0 text-xs font-semibold text-muted-foreground">MXN</span>
                 </div>
               </div>
             </div>
