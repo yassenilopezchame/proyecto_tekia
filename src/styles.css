@@ -59,11 +59,12 @@
   --input: color-mix(in oklab, var(--secondary) 58%, var(--card));
   --ring: oklch(0.7982 0.0836 205.36);
   --highlight: oklch(0.4347 0.0703 204.38);
-  --shadow-soft: 0 18px 44px -20px color-mix(in oklab, var(--accent) 18%, transparent);
-  --shadow-card: 0 8px 24px -14px color-mix(in oklab, var(--background) 82%, transparent);
-  --shadow-lift: 0 18px 36px -16px color-mix(in oklab, var(--accent) 20%, transparent);
-  --hero-glow: color-mix(in oklab, var(--accent) 16%, transparent);
-  --hero-depth: color-mix(in oklab, var(--background) 50%, transparent);
+  --shadow-soft: 0 22px 52px -20px color-mix(in oklab, var(--background) 86%, transparent), 0 0 36px -18px color-mix(in oklab, var(--accent) 24%, transparent);
+  --shadow-card: 0 14px 32px -16px color-mix(in oklab, var(--background) 88%, transparent), 0 0 24px -18px color-mix(in oklab, var(--secondary) 24%, transparent);
+  --shadow-lift: 0 22px 42px -18px color-mix(in oklab, var(--background) 88%, transparent), 0 0 32px -12px color-mix(in oklab, var(--accent) 30%, transparent);
+  --hero-glow: color-mix(in oklab, var(--accent) 26%, transparent);
+  --hero-depth: color-mix(in oklab, var(--background) 62%, transparent);
+  --card-sheen: inset 0 1px 0 color-mix(in oklab, var(--accent) 16%, transparent);
 }
 
 @layer base {
@@ -100,22 +101,83 @@
 
 /* Tekia shared layout & surface helpers */
 .tekia-shell { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
+main#contenido {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background:
+    radial-gradient(64% 42% at 88% 8%, color-mix(in oklab, var(--highlight) 24%, transparent), transparent 70%),
+    radial-gradient(50% 38% at 10% 78%, color-mix(in oklab, var(--card) 58%, transparent), transparent 72%),
+    var(--background);
+}
+main#contenido::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      128deg,
+      transparent 0%,
+      transparent 54%,
+      color-mix(in oklab, var(--highlight) 14%, transparent) 60%,
+      color-mix(in oklab, var(--highlight) 18%, transparent) 64%,
+      transparent 70%,
+      color-mix(in oklab, var(--secondary) 9%, transparent) 74%,
+      color-mix(in oklab, var(--accent) 6%, transparent) 76%,
+      transparent 82%
+    );
+  mask-image: radial-gradient(ellipse 88% 72% at 78% 36%, black 0%, color-mix(in oklab, black 35%, transparent) 58%, transparent 86%);
+}
 .tekia-page-intro {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklab, var(--accent) 28%, var(--card));
   border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(52% 110% at 88% 20%, color-mix(in oklab, var(--secondary) 20%, transparent), transparent 72%),
+    linear-gradient(125deg, var(--card) 0%, color-mix(in oklab, var(--highlight) 24%, var(--card)) 100%);
+  box-shadow: var(--card-sheen), var(--shadow-card);
 }
-.tekia-page-intro::before,
-.tekia-hero::before,
-.tekia-hero-frame::before,
-.tekia-teal-panel::after,
-.tekia-device-screen::before {
-  content: none;
+.tekia-page-intro::before {
+  content: "";
+  position: absolute;
+  inset: -15% -6%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      126deg,
+      transparent 0%,
+      transparent 44%,
+      color-mix(in oklab, var(--highlight) 32%, transparent) 49%,
+      color-mix(in oklab, var(--highlight) 36%, transparent) 53%,
+      transparent 58%,
+      color-mix(in oklab, var(--secondary) 22%, transparent) 62%,
+      color-mix(in oklab, var(--accent) 16%, transparent) 64%,
+      transparent 68%,
+      color-mix(in oklab, var(--highlight) 26%, transparent) 73%,
+      color-mix(in oklab, var(--secondary) 14%, transparent) 78%,
+      transparent 84%
+    );
+  filter: blur(2px);
+  mask-image:
+    linear-gradient(to right, transparent 22%, black 66%, black 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 18%, black 84%, transparent 100%);
+  mask-composite: intersect;
+}
+.tekia-page-intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 95% at 86% 32%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(36% 70% at 14% 0%, color-mix(in oklab, var(--secondary) 10%, transparent), transparent 68%);
 }
 .tekia-circuit-orbit { display: none; }
 .tekia-hero {
@@ -123,19 +185,101 @@
   isolation: isolate;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  background: var(--background);
+  background:
+    radial-gradient(54% 72% at 74% 48%, color-mix(in oklab, var(--highlight) 42%, transparent), transparent 70%),
+    radial-gradient(44% 58% at 16% 18%, color-mix(in oklab, var(--card) 72%, transparent), transparent 72%),
+    linear-gradient(155deg, var(--background) 0%, color-mix(in oklab, var(--card) 52%, var(--background)) 55%, var(--background) 100%);
+}
+.tekia-hero::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      126deg,
+      transparent 0%,
+      transparent 26%,
+      color-mix(in oklab, var(--highlight) 30%, transparent) 30.5%,
+      color-mix(in oklab, var(--highlight) 36%, transparent) 35%,
+      transparent 39.5%,
+      color-mix(in oklab, var(--secondary) 26%, transparent) 43%,
+      color-mix(in oklab, var(--accent) 24%, transparent) 44.6%,
+      transparent 47.5%,
+      color-mix(in oklab, var(--highlight) 42%, transparent) 51.5%,
+      color-mix(in oklab, var(--secondary) 24%, transparent) 58.5%,
+      transparent 63%,
+      color-mix(in oklab, var(--accent) 24%, transparent) 66.2%,
+      color-mix(in oklab, var(--secondary) 16%, transparent) 68%,
+      transparent 71.5%,
+      color-mix(in oklab, var(--highlight) 34%, transparent) 75%,
+      color-mix(in oklab, var(--highlight) 20%, transparent) 81%,
+      transparent 86%
+    ),
+    linear-gradient(
+      132deg,
+      transparent 0%,
+      transparent 44%,
+      color-mix(in oklab, var(--accent) 14%, transparent) 51%,
+      color-mix(in oklab, var(--secondary) 16%, transparent) 55.5%,
+      transparent 63%,
+      color-mix(in oklab, var(--accent) 16%, transparent) 70.5%,
+      transparent 77.5%
+    );
+  filter: blur(2px);
+  mask-image:
+    radial-gradient(ellipse 68% 92% at 72% 48%, black 18%, color-mix(in oklab, black 52%, transparent) 56%, transparent 86%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-composite: intersect;
+}
+.tekia-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 56% at 73% 48%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 68%),
+    radial-gradient(28% 42% at 84% 26%, color-mix(in oklab, var(--secondary) 16%, transparent), transparent 70%),
+    radial-gradient(36% 48% at 14% 12%, color-mix(in oklab, var(--secondary) 10%, transparent), transparent 72%),
+    radial-gradient(42% 30% at 62% 100%, color-mix(in oklab, var(--highlight) 26%, transparent), transparent 74%);
+}
+.tekia-hero > .tekia-shell {
+  z-index: auto;
 }
 .tekia-hero-frame {
   position: relative;
   padding: 2.25rem 0.8125rem 0.8125rem;
 }
+.tekia-hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: -1rem -1.5rem -1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 52% at 52% 52%, color-mix(in oklab, var(--accent) 22%, transparent) 0%, color-mix(in oklab, var(--secondary) 16%, transparent) 40%, color-mix(in oklab, var(--highlight) 12%, transparent) 64%, transparent 78%),
+    linear-gradient(
+      126deg,
+      transparent 24%,
+      color-mix(in oklab, var(--accent) 14%, transparent) 44%,
+      color-mix(in oklab, var(--secondary) 12%, transparent) 52%,
+      transparent 68%
+    );
+  filter: blur(18px);
+}
 .tekia-hero-illustration {
-  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent), linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  mix-blend-mode: lighten;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
   mask-composite: intersect;
-  filter: drop-shadow(0 4px 14px var(--hero-glow)) drop-shadow(0 10px 12px var(--hero-depth));
+  filter: drop-shadow(0 6px 18px var(--hero-glow));
 }
 .tekia-hero-chip {
   display: inline-flex;
+  z-index: 2;
   align-items: center;
   gap: 0.4rem;
   border: 1px solid color-mix(in oklab, var(--accent) 38%, var(--card));
@@ -148,31 +292,111 @@
   box-shadow: var(--shadow-card);
 }
 .tekia-card {
-  background: var(--card);
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--highlight) 16%, var(--card)) 0%,
+    var(--card) 52%,
+    color-mix(in oklab, var(--background) 24%, var(--card)) 100%
+  );
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--card-sheen), var(--shadow-card);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 .tekia-card-interactive:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-  border-color: var(--secondary);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent) 26%, transparent), var(--shadow-lift);
+  border-color: color-mix(in oklab, var(--accent) 52%, var(--secondary));
 }
 .tekia-band {
-  background: var(--surface);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 48% at 50% 0%, color-mix(in oklab, var(--highlight) 26%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, var(--background)) 0%, var(--surface) 48%, color-mix(in oklab, var(--background) 38%, var(--surface)) 100%);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
+}
+.tekia-band::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      128deg,
+      transparent 0%,
+      transparent 12%,
+      color-mix(in oklab, var(--highlight) 20%, transparent) 16%,
+      color-mix(in oklab, var(--secondary) 10%, transparent) 20%,
+      transparent 25%,
+      transparent 60%,
+      color-mix(in oklab, var(--highlight) 26%, transparent) 65%,
+      color-mix(in oklab, var(--highlight) 22%, transparent) 70%,
+      transparent 75%,
+      color-mix(in oklab, var(--secondary) 16%, transparent) 78.5%,
+      color-mix(in oklab, var(--accent) 12%, transparent) 80.5%,
+      transparent 85%
+    );
+  filter: blur(2.5px);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%);
+}
+.tekia-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 55% at 88% 22%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
+    radial-gradient(40% 50% at 10% 84%, color-mix(in oklab, var(--secondary) 9%, transparent), transparent 74%);
 }
 .tekia-teal-panel {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--highlight);
+  background:
+    radial-gradient(54% 110% at 88% 28%, color-mix(in oklab, var(--secondary) 28%, transparent), transparent 70%),
+    linear-gradient(128deg, color-mix(in oklab, var(--highlight) 86%, var(--background)) 0%, var(--highlight) 56%, color-mix(in oklab, var(--secondary) 22%, var(--highlight)) 100%);
   color: var(--foreground);
-  border: 1px solid color-mix(in oklab, var(--accent) 34%, var(--highlight));
+  border: 1px solid color-mix(in oklab, var(--accent) 38%, var(--highlight));
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent) 26%, transparent), var(--shadow-soft);
+}
+.tekia-teal-panel::before {
+  content: "";
+  position: absolute;
+  inset: -16% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      126deg,
+      transparent 0%,
+      transparent 44%,
+      color-mix(in oklab, var(--secondary) 20%, transparent) 49%,
+      color-mix(in oklab, var(--accent) 16%, transparent) 52.5%,
+      transparent 57%,
+      color-mix(in oklab, var(--background) 22%, transparent) 61%,
+      transparent 66%,
+      color-mix(in oklab, var(--accent) 18%, transparent) 71%,
+      color-mix(in oklab, var(--secondary) 14%, transparent) 75.5%,
+      transparent 82%
+    );
+  filter: blur(2px);
+  mask-image: linear-gradient(to right, transparent 24%, black 68%, black 94%, transparent 100%);
+}
+.tekia-teal-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 90% at 86% 42%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(36% 75% at 14% 96%, color-mix(in oklab, var(--background) 30%, transparent), transparent 72%);
 }
 .tekia-teal-panel h2,
 .tekia-teal-panel h3 { color: var(--foreground); }
@@ -287,11 +511,32 @@
 }
 .tekia-device-screen {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   min-height: 10rem;
   border-radius: 0.65rem;
-  background: var(--highlight);
+  background:
+    radial-gradient(66% 74% at 72% 28%, color-mix(in oklab, var(--secondary) 26%, transparent), transparent 70%),
+    linear-gradient(135deg, color-mix(in oklab, var(--highlight) 86%, var(--background)) 0%, var(--highlight) 100%);
   color: var(--foreground);
+}
+.tekia-device-screen::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      126deg,
+      transparent 28%,
+      color-mix(in oklab, var(--accent) 18%, transparent) 40%,
+      color-mix(in oklab, var(--secondary) 12%, transparent) 46%,
+      transparent 54%,
+      color-mix(in oklab, var(--accent) 12%, transparent) 64%,
+      transparent 74%
+    );
+  filter: blur(1.5px);
 }
 .tekia-device-screen .text-primary-foreground { color: var(--foreground); }
 .tekia-device-base {
@@ -322,4 +567,9 @@
   .tekia-shell { padding-inline: 1rem; }
   .tekia-page-intro { padding: 1.35rem; }
   .tekia-device-screen { min-height: 8rem; }
+  .tekia-hero::before {
+    mask-image:
+      radial-gradient(ellipse 96% 68% at 54% 72%, black 18%, color-mix(in oklab, black 44%, transparent) 58%, transparent 88%),
+      linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  }
 }
