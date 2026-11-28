@@ -70,7 +70,7 @@ Entre sus características visuales destacan:
 
 ## 🚀 Acceso al proyecto
 
-🌐 **Demo en línea:** [https://proyectotekia.lovable.app/]
+🌐 **Demo en línea:** https://proyectotekia.lovable.app/
 
 ## 📖 Público objetivo
 
